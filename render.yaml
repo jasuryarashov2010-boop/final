@@ -1,0 +1,61 @@
+services:
+  - type: web
+    name: star-market-v43
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: star-market-v43-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: star-market-v43-kv
+          property: connectionString
+      - key: WEBHOOK_BASE_URL
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: ADMIN_IDS
+        sync: false
+      - key: PAYMENT_CHAT_ID
+        sync: false
+      - key: TIMEZONE
+        value: Asia/Tashkent
+      - key: PAYMENT_CARD_NUMBER
+        sync: false
+      - key: PAYMENT_CARD_OWNER
+        sync: false
+      - key: PAYMENT_NOTE
+        value: "To'lov izohi"
+      - key: STARS_PRICE
+        value: "195"
+      - key: MIN_STARS
+        value: "50"
+      - key: MAX_STARS
+        value: "10000"
+      - key: MIN_TOPUP
+        value: "1000"
+      - key: MAX_TOPUP
+        value: "1000000"
+      - key: REFERRAL_BONUS
+        value: "500"
+      - key: CASHBACK_PERCENT
+        value: "2"
+      - key: WELCOME_BONUS
+        value: "0"
+  - type: keyvalue
+    name: star-market-v43-kv
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+  
+databases:
+  - name: star-market-v43-db
+    plan: free
